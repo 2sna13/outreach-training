@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>아웃리치 경건훈련</title>
+    <!-- React & ReactDOM CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel CDN for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Noto+Sans+KR:wght@300;400;700;900&display=swap');
+
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.7);
+            --accent-primary: #6366f1;
+            --accent-secondary: #06b6d4;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --success: #10b981;
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --modal-bg: rgba(15, 23, 42, 0.95);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(6, 182, 212, 0.15) 0px, transparent 50%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Intro View */
+        .intro-view {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 2rem;
+            animation: fadeIn 1s ease;
+        }
+
+        .intro-logo {
+            font-size: 5rem;
+            margin-bottom: 2rem;
+            filter: drop-shadow(0 0 20px var(--accent-primary));
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .intro-title {
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, #818cf8, #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .intro-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+            max-width: 400px;
+            line-height: 1.6;
+        }
+
+        .start-btn {
+            background: linear-gradient(to right, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            padding: 1.2rem 3rem;
+            border-radius: 20px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.5);
+        }
+
+        /* Header & Navigation */
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .back-btn {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            padding: 0.6rem 1rem;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #818cf8, #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Month Grid */
+        .month-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            margin-top: 2rem;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .month-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .month-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--accent-primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .month-card h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .month-card .month-progress {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .progress-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .progress-value {
+            font-weight: 700;
+            color: var(--accent-secondary);
+        }
+
+        .progress-bar-bg {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--accent-primary), var(--accent-secondary));
+            border-radius: 4px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Day List */
+        .training-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            animation: slideInRight 0.5s ease;
+        }
+
+        .date-card-expanded {
+            background: var(--card-bg);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .date-card-expanded.is-today {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+        }
+
+        .date-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .date-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+
+        .date-string {
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        .scripture-range {
+            font-size: 0.9rem;
+            color: var(--accent-secondary);
+            font-weight: 600;
+            background: rgba(6, 182, 212, 0.1);
+            padding: 2px 8px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        .day-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            width: fit-content;
+        }
+
+        .done-badge {
+            background: var(--success);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .sub-tasks {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .sub-task-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1rem 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sub-task-btn.active {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: white;
+        }
+
+        .sub-task-btn .icon {
+            font-size: 1.2rem;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-content.launcher-mode {
+            background: var(--bg-color);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 400px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .launcher-body {
+            padding: 2.5rem 2rem;
+            text-align: center;
+        }
+
+        .launcher-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.2rem;
+        }
+
+        .launcher-icon { font-size: 4rem; }
+        .launcher-card h3 { color: var(--accent-secondary); font-size: 1.5rem; }
+        .launcher-card p { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5; }
+        .hint { font-size: 0.75rem; color: #fbbf24; background: rgba(251, 191, 36, 0.1); padding: 0.8rem; border-radius: 12px; }
+
+        .launch-btn {
+            background: linear-gradient(to right, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 16px;
+            text-decoration: none;
+            font-weight: 700;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideInRight { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes float { 
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .today-tag {
+            background: var(--accent-primary);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 480px) {
+            .month-grid { grid-template-columns: 1fr; }
+            .intro-title { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        const scriptureRanges = {
+            "2026-05-10": "역대하 27-29장", "2026-05-11": "역대하 1-3장", "2026-05-12": "역대하 4-6장",
+            "2026-05-13": "역대하 7-9장", "2026-05-14": "역대하 10-12장", "2026-05-15": "역대하 13-15장",
+            "2026-05-16": "역대하 16-18장", "2026-05-17": "역대하 19-22장", "2026-05-18": "역대하 23-25장",
+            "2026-05-19": "역대하 26-28장", "2026-05-20": "역대하 29-30장", "2026-05-21": "역대하 31-33장",
+            "2026-05-22": "역대하 34-36장", "2026-05-23": "에스라 1-2장", "2026-05-24": "에스라 3-5장",
+            "2026-05-25": "에스라 6-8장", "2026-05-26": "에스라 9-10장", "2026-05-27": "느헤미야 1-3장",
+            "2026-05-28": "느헤미야 4-6장", "2026-05-29": "느헤미야 7-8장", "2026-05-30": "느헤미야 9-10장",
+            "2026-05-31": "느헤미야 11-13장", "2026-06-01": "에스더 1-3장", "2026-06-02": "에스더 4-7장",
+            "2026-06-03": "에스더 8-10장", "2026-06-04": "욥기 1-5장", "2026-06-05": "욥기 6-10장",
+            "2026-06-06": "욥기 11-15장", "2026-06-07": "욥기 16-21장", "2026-06-08": "욥기 22-28장",
+            "2026-06-09": "욥기 29-33장", "2026-06-10": "욥기 34-37장", "2026-06-11": "욥기 38-42장",
+            "2026-06-12": "시편 1-9장", "2026-06-13": "시편 10-17장", "2026-06-14": "시편 18-22장",
+            "2026-06-15": "시편 23-31장", "2026-06-16": "시편 32-37장", "2026-06-17": "시편 38-44장",
+            "2026-06-18": "시편 45-51장", "2026-06-19": "시편 52-59장", "2026-06-20": "시편 60-67장",
+            "2026-06-21": "시편 68-71장", "2026-06-22": "시편 72-77장", "2026-06-23": "시편 78-81장",
+            "2026-06-24": "시편 82-89장", "2026-06-25": "시편 90-97장", "2026-06-26": "시편 98-106장",
+            "2026-06-27": "시편 107-113장", "2026-06-28": "시편 114-118장", "2026-06-29": "시편 119:1-72절",
+            "2026-06-30": "시편 119:73-176절", "2026-07-01": "시편 120-135장", "2026-07-02": "시편 136-142장",
+            "2026-07-03": "시편 143-150장", "2026-07-04": "잠언 1-4장", "2026-07-05": "잠언 5-8장",
+            "2026-07-06": "잠언 9-13장", "2026-07-07": "잠언 14-17장", "2026-07-08": "잠언 18-21장",
+            "2026-07-09": "잠언 22-24장", "2026-07-10": "잠언 25-28장", "2026-07-11": "잠언 29-31장",
+            "2026-07-12": "전도서 1-6장", "2026-07-13": "전도서 7-12장", "2026-07-14": "아가 1-8장",
+            "2026-07-15": "이사야 1-4장", "2026-07-16": "이사야 5-8장", "2026-07-17": "이사야 9-12장",
+            "2026-07-18": "이사야 13-16장", "2026-07-19": "이사야 17-21장", "2026-07-20": "이사야 22-25장",
+            "2026-07-21": "이사야 26-28장", "2026-07-22": "이사야 29-31장", "2026-07-23": "이사야 32-35장",
+            "2026-07-24": "이사야 36-38장", "2026-07-25": "이사야 39-42장", "2026-07-26": "이사야 43-47장",
+            "2026-07-27": "이사야 48-51장", "2026-07-28": "이사야 52-56장", "2026-07-29": "이사야 57-59장",
+            "2026-07-30": "이사야 60-63장", "2026-07-31": "이사야 64-66장", "2026-08-01": "예레미야 1-3장",
+            "2026-08-02": "예레미야 4-6장", "2026-08-03": "예레미야 7-9장", "2026-08-04": "예레미야 10-13장"
+        };
+
+        const plusScriptureRanges = {
+            "2026-05-10": "사도행전 1장", "2026-05-11": "사도행전 2장", "2026-05-12": "사도행전 3장",
+            "2026-05-13": "사도행전 4장", "2026-05-14": "사도행전 5장", "2026-05-15": "사도행전 6장",
+            "2026-05-16": "사도행전 7장", "2026-05-17": "사도행전 8장", "2026-05-18": "사도행전 9장",
+            "2026-05-19": "사도행전 10장", "2026-05-20": "사도행전 11장", "2026-05-21": "사도행전 12장",
+            "2026-05-22": "사도행전 13장", "2026-05-23": "사도행전 14장", "2026-05-24": "사도행전 15장",
+            "2026-05-25": "사도행전 16장", "2026-05-26": "사도행전 17장", "2026-05-27": "사도행전 18장",
+            "2026-05-28": "사도행전 19장", "2026-05-29": "사도행전 20장", "2026-05-30": "사도행전 21장",
+            "2026-05-31": "사도행전 22장", "2026-06-01": "사도행전 23장", "2026-06-02": "사도행전 24장",
+            "2026-06-03": "사도행전 25장", "2026-06-04": "사도행전 26장", "2026-06-05": "사도행전 27장",
+            "2026-06-06": "사도행전 28장", "2026-06-07": "빌립보서 1장", "2026-06-08": "빌립보서 2장",
+            "2026-06-09": "빌립보서 3장", "2026-06-10": "빌립보서 4장", "2026-06-11": "고린도후서 1장",
+            "2026-06-12": "고린도후서 2장", "2026-06-13": "고린도후서 3장", "2026-06-14": "고린도후서 4장",
+            "2026-06-15": "고린도후서 5장", "2026-06-16": "고린도후서 6장", "2026-06-17": "고린도후서 7장",
+            "2026-06-18": "고린도후서 8장", "2026-06-19": "고린도후서 9장", "2026-06-20": "고린도후서 10장",
+            "2026-06-21": "고린도후서 11장", "2026-06-22": "고린도후서 12장", "2026-06-23": "고린도후서 13장",
+            "2026-06-24": "로마서 1장", "2026-06-25": "로마서 2장", "2026-06-26": "로마서 3장",
+            "2026-06-27": "로마서 4장", "2026-06-28": "로마서 5장", "2026-06-29": "로마서 6장",
+            "2026-06-30": "로마서 7장", "2026-07-01": "로마서 8장", "2026-07-02": "로마서 9장",
+            "2026-07-03": "로마서 10장", "2026-07-04": "로마서 11장", "2026-07-05": "로마서 12장",
+            "2026-07-06": "로마서 13장", "2026-07-07": "로마서 14장", "2026-07-08": "로마서 15장",
+            "2026-07-09": "로마서 16장", "2026-07-10": "마가복음 1장", "2026-07-11": "마가복음 2장",
+            "2026-07-12": "마가복음 3장", "2026-07-13": "마가복음 4장", "2026-07-14": "마가복음 5장",
+            "2026-07-15": "마가복음 6장", "2026-07-16": "마가복음 7장", "2026-07-17": "마가복음 8장",
+            "2026-07-18": "마가복음 9장", "2026-07-19": "마가복음 10장", "2026-07-20": "마가복음 11장",
+            "2026-07-21": "마가복음 12장", "2026-07-22": "마가복음 13장", "2026-07-23": "마가복음 14장",
+            "2026-07-24": "마가복음 15장", "2026-07-25": "마가복음 16장", "2026-07-26": "요나 1장",
+            "2026-07-27": "요나 2장", "2026-07-28": "요나 3장", "2026-07-29": "요나 4장",
+            "2026-07-30": "에베소서 1장", "2026-07-31": "에베소서 2장", "2026-08-01": "에베소서 3장",
+            "2026-08-02": "에베소서 4장", "2026-08-03": "에베소서 5장", "2026-08-04": "에베소서 6장"
+        };
+
+        const getBibleLink = (rangeText) => {
+            const parts = rangeText.split(' ');
+            const bookName = parts[0].split(':')[0]; // Handle 119:1-72
+            const chapters = parts[1] || "";
+            const bookMap = {
+                "역대하": "2CH", "에스라": "EZR", "느헤미야": "NEH", "에스더": "EST",
+                "욥기": "JOB", "시편": "PSA", "잠언": "PRO", "전도서": "ECC",
+                "전도사": "ECC", "아가": "SNG", "이사야": "ISA", "예레미야": "JER",
+                "사도행전": "ACT", "빌립보서": "PHP", "고린도후서": "2CO", "로마서": "ROM",
+                "마가복음": "MRK", "요나": "JON", "에베소서": "EPH"
+            };
+            const engBook = bookMap[bookName] || "GEN";
+            const firstChap = chapters.split('-')[0].split(':')[0].replace('장', '');
+            return `https://bible.bskorea.or.kr/bible/NKRV/${engBook}.${firstChap || 1}`;
+        };
+
+        const BibleModal = ({ isOpen, onClose, range }) => {
+            if (!isOpen) return null;
+            return (
+                <div className="modal-overlay" onClick={onClose}>
+                    <div className="modal-content launcher-mode" onClick={e => e.stopPropagation()}>
+                        <div className="modal-header">
+                            <span className="modal-title">말씀 읽기 안내</span>
+                            <button className="close-btn" onClick={onClose}>&times;</button>
+                        </div>
+                        <div className="modal-body launcher-body">
+                            <div className="launcher-card">
+                                <span className="launcher-icon">📖</span>
+                                <h3>{range}</h3>
+                                <p>대한성서공회 플랫폼에서 본문을 읽으실 수 있습니다.</p>
+                                <p className="hint">※ 접속 후 <strong>'본문만 보기'</strong> 모드를 활용해 보세요.</p>
+                                <a href={getBibleLink(range)} target="_blank" className="launch-btn" onClick={onClose}>성경 읽기 시작하기</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [view, setView] = useState('intro');
+            const [selectedMonth, setSelectedMonth] = useState(null);
+            const [taskData, setTaskData] = useState(() => {
+                const saved = localStorage.getItem('outreach_task_data');
+                return saved ? JSON.parse(saved) : {};
+            });
+            const [modalInfo, setModalInfo] = useState({ isOpen: false, range: "" });
+
+            const groupedDates = useMemo(() => {
+                const start = new Date(2026, 4, 10);
+                const end = new Date(2026, 7, 4);
+                const months = {};
+                let current = new Date(start);
+                while (current <= end) {
+                    const monthName = current.toLocaleDateString('ko-KR', { month: 'long' });
+                    if (!months[monthName]) months[monthName] = [];
+                    months[monthName].push(new Date(current));
+                    current.setDate(current.getDate() + 1);
+                }
+                return months;
+            }, []);
+
+            useEffect(() => {
+                localStorage.setItem('outreach_task_data', JSON.stringify(taskData));
+            }, [taskData]);
+
+            const formatDateKey = (d) => {
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            };
+
+            const toggleTask = (dateStr, type) => {
+                setTaskData(prev => {
+                    const day = prev[dateStr] || { word: false, plus: false, steps: false };
+                    return { ...prev, [dateStr]: { ...day, [type]: !day[type] } };
+                });
+            };
+
+            const getStats = (dates) => {
+                const completed = dates.filter(d => {
+                    const tasks = taskData[formatDateKey(d)] || {};
+                    return tasks.word && tasks.plus && tasks.steps;
+                }).length;
+                return { completed, total: dates.length };
+            };
+
+            if (view === 'intro') {
+                return (
+                    <div className="intro-view">
+                        <div className="intro-logo">✨</div>
+                        <h1 className="intro-title">아웃리치 경건훈련</h1>
+                        <p className="intro-subtitle">매일의 말씀과 걸음으로<br/>영과 육을 깨우는 거룩한 습관</p>
+                        <button className="start-btn" onClick={() => setView('months')}>시작하기</button>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="container">
+                    <header>
+                        {view === 'days' && (
+                            <button className="back-btn" onClick={() => setView('months')}>
+                                <span>←</span> 뒤로
+                            </button>
+                        )}
+                        <h1>아웃리치 경건훈련</h1>
+                    </header>
+
+                    {view === 'months' ? (
+                        <div className="month-grid">
+                            {Object.entries(groupedDates).map(([month, dates]) => {
+                                const { completed, total } = getStats(dates);
+                                return (
+                                    <div key={month} className="month-card" onClick={() => { setSelectedMonth(month); setView('days'); }}>
+                                        <h2>{month}</h2>
+                                        <div className="month-progress">{completed} / {total} 일 완료</div>
+                                        <div className="progress-bar-bg" style={{marginTop: '1rem'}}>
+                                            <div className="progress-bar-fill" style={{ width: `${(completed/total)*100}%` }}></div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    ) : (
+                        <div className="day-list-view">
+                            <h2 style={{ marginBottom: '1.5rem', textAlign: 'center', color: 'var(--accent-secondary)' }}>{selectedMonth}</h2>
+                            <div className="training-list">
+                                    {groupedDates[selectedMonth].map(date => {
+                                        const key = formatDateKey(date);
+                                        const range = scriptureRanges[key] || "자유 읽기";
+                                        const plusRange = plusScriptureRanges[key] || "자유 읽기";
+                                        const tasks = taskData[key] || { word: false, plus: false, steps: false };
+                                        const isDone = tasks.word && tasks.plus && tasks.steps;
+                                        const today = new Date().toDateString() === date.toDateString();
+
+                                        return (
+                                            <div key={key} className={`date-card-expanded ${isDone ? 'completed' : ''} ${today ? 'is-today' : ''}`}>
+                                                <div className="date-header-row">
+                                                    <div className="date-info">
+                                                        <span className="day-badge">DAY {Math.floor((date - new Date(2026, 4, 10)) / 86400000) + 1}</span>
+                                                        <span className="date-string">{date.toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric', weekday: 'short' })}</span>
+                                                        <div style={{display:'flex', flexDirection:'column', gap:'0.2rem', marginTop:'0.3rem'}}>
+                                                            <span className="scripture-range">본문: {range}</span>
+                                                            <span className="scripture-range" style={{background:'rgba(129, 140, 248, 0.1)', color:'#818cf8'}}>추가: {plusRange}</span>
+                                                        </div>
+                                                    </div>
+                                                    <div style={{display:'flex', gap:'0.5rem'}}>
+                                                        {today && <span className="today-tag">Today</span>}
+                                                        {isDone && <span className="done-badge">완료 ✨</span>}
+                                                    </div>
+                                                </div>
+                                                <div className="sub-tasks">
+                                                    <button className={`sub-task-btn ${tasks.word ? 'active' : ''}`} onClick={() => { toggleTask(key, 'word'); if(!tasks.word) setModalInfo({isOpen:true, range}); }}>
+                                                        <span className="icon">📖</span> 말씀 읽기
+                                                    </button>
+                                                    <button className={`sub-task-btn ${tasks.plus ? 'active' : ''}`} onClick={() => { toggleTask(key, 'plus'); if(!tasks.plus) setModalInfo({isOpen:true, range: plusRange}); }}>
+                                                        <span className="icon">➕</span> 말씀읽기+1
+                                                    </button>
+                                                    <button className={`sub-task-btn ${tasks.steps ? 'active' : ''}`} onClick={() => toggleTask(key, 'steps')}>
+                                                        <span className="icon">👟</span> 5000보걷기
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                            </div>
+                        </div>
+                    )}
+
+                    <BibleModal isOpen={modalInfo.isOpen} onClose={() => setModalInfo({ ...modalInfo, isOpen: false })} range={modalInfo.range} />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
